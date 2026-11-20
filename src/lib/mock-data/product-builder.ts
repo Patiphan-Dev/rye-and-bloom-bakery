@@ -1,4 +1,12 @@
 import type { Product, ProductVariantGroup, StockStatus } from "@/types/product";
+import { resolveMedia, unsplashUrl } from "@/lib/media/resolve-media";
+import { isoDaysBeforeMockToday } from "./mock-clock";
+
+/** A product photo: an Unsplash id, optionally overridden by a generated /media/<mediaId>.webp. */
+export interface SeedImage {
+  unsplashId: string;
+  mediaId?: string;
+}
 
 export interface ProductSeed {
   slug: string;
@@ -7,12 +15,14 @@ export interface ProductSeed {
   shortDescription: string;
   description: string;
   ingredients: string[];
+  allergens: string[];
+  leadTimeDays?: number;
   storageInstructions: string;
   shelfLifeDays: number;
   weightGrams: number;
   price: number;
   compareAtPrice?: number;
-  imageIds: string[];
+  images: SeedImage[];
   stockQuantity: number;
   isBestSeller?: boolean;
   isNew?: boolean;
@@ -23,21 +33,22 @@ export interface ProductSeed {
   daysAgoCreated: number;
 }
 
+const LOW_STOCK_THRESHOLD = 5;
+
 function resolveStockStatus(quantity: number): StockStatus {
   if (quantity <= 0) return "out-of-stock";
-  if (quantity <= 5) return "low-stock";
+  if (quantity <= LOW_STOCK_THRESHOLD) return "low-stock";
   return "in-stock";
 }
 
-function toIsoDaysAgo(daysAgo: number): string {
-  const date = new Date("2026-07-22T00:00:00.000Z");
-  date.setUTCDate(date.getUTCDate() - daysAgo);
-  return date.toISOString();
+function resolveSeedImageUrl(image: SeedImage): string {
+  const fallbackUrl = unsplashUrl(image.unsplashId);
+  return image.mediaId ? resolveMedia(image.mediaId, fallbackUrl) : fallbackUrl;
 }
 
 export function buildProduct(seed: ProductSeed, index: number): Product {
   const id = `prod-${String(index + 1).padStart(3, "0")}`;
-  const sku = `BK-${seed.categoryId.replace("cat-", "").toUpperCase().slice(0, 3)}-${String(index + 1).padStart(4, "0")}`;
+  const sku = `RB-${seed.categoryId.replace("cat-", "").toUpperCase().slice(0, 3)}-${String(index + 1).padStart(3, "0")}`;
 
   return {
     id,
@@ -47,15 +58,17 @@ export function buildProduct(seed: ProductSeed, index: number): Product {
     shortDescription: seed.shortDescription,
     description: seed.description,
     ingredients: seed.ingredients,
+    allergens: seed.allergens,
+    leadTimeDays: seed.leadTimeDays ?? 0,
     storageInstructions: seed.storageInstructions,
     shelfLifeDays: seed.shelfLifeDays,
     weightGrams: seed.weightGrams,
     sku,
     price: seed.price,
     compareAtPrice: seed.compareAtPrice,
-    images: seed.imageIds.map((photoId, imageIndex) => ({
+    images: seed.images.map((image, imageIndex) => ({
       id: `${id}-img-${imageIndex + 1}`,
-      url: `https://images.unsplash.com/${photoId}?w=1200&q=80`,
+      url: resolveSeedImageUrl(image),
       alt: `${seed.name} รูปที่ ${imageIndex + 1}`,
     })),
     stockStatus: resolveStockStatus(seed.stockQuantity),
@@ -67,18 +80,21 @@ export function buildProduct(seed: ProductSeed, index: number): Product {
     reviewCount: seed.reviewCount,
     variantGroups: seed.variantGroups ?? [],
     relatedProductIds: [],
-    createdAt: toIsoDaysAgo(seed.daysAgoCreated),
+    createdAt: isoDaysBeforeMockToday(seed.daysAgoCreated),
   };
 }
 
-export const sizeVariantGroup: ProductVariantGroup = {
-  id: "size",
-  name: "ขนาด",
-  options: [
-    { id: "size-regular", label: "ปกติ", priceDelta: 0 },
-    { id: "size-large", label: "ไซซ์ใหญ่", priceDelta: 40 },
-  ],
-};
+/** Whole-cake sizes as Thai bakeries sell them: 1 pound ≈ 6-inch, 2 pounds ≈ 8-inch. */
+export function cakeSizeVariantGroup(twoPoundPriceDelta: number): ProductVariantGroup {
+  return {
+    id: "size",
+    name: "ขนาด",
+    options: [
+      { id: "size-1lb", label: "1 ปอนด์ (6 นิ้ว, 6-8 ที่)", priceDelta: 0 },
+      { id: "size-2lb", label: "2 ปอนด์ (8 นิ้ว, 12-15 ที่)", priceDelta: twoPoundPriceDelta },
+    ],
+  };
+}
 
 export const flavorVariantGroup = (flavors: string[]): ProductVariantGroup => ({
   id: "flavor",

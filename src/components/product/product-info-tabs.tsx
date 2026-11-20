@@ -37,11 +37,17 @@ export function ProductInfoTabs({ product }: { product: Product }) {
         {activeTab === "description" && <p>{product.description}</p>}
 
         {activeTab === "ingredients" && (
-          <ul className="list-inside list-disc space-y-1">
-            {product.ingredients.map((ingredient) => (
-              <li key={ingredient}>{ingredient}</li>
-            ))}
-          </ul>
+          <div className="space-y-4">
+            <ul className="list-inside list-disc space-y-1">
+              {product.ingredients.map((ingredient) => (
+                <li key={ingredient}>{ingredient}</li>
+              ))}
+            </ul>
+            <p className="rounded-xl bg-gold/15 px-4 py-3 text-ink">
+              <strong>สารก่อภูมิแพ้:</strong> {product.allergens.join(", ")}
+              <span className="mt-1 block text-xs text-ink-soft">ผลิตในครัวเดียวกับสินค้าที่มีถั่วเปลือกแข็ง งา และถั่วเหลือง</span>
+            </p>
+          </div>
         )}
 
         {activeTab === "storage" && (
@@ -56,7 +62,11 @@ export function ProductInfoTabs({ product }: { product: Product }) {
             </div>
             <div>
               <dt className="font-medium text-ink">น้ำหนัก</dt>
-              <dd className="mt-1">{product.weightGrams} กรัม</dd>
+              <dd className="mt-1">{product.weightGrams} กรัม{product.variantGroups.some((g) => g.id === "size") ? " (ขนาด 1 ปอนด์)" : ""}</dd>
+            </div>
+            <div>
+              <dt className="font-medium text-ink">การสั่งซื้อ</dt>
+              <dd className="mt-1">{product.leadTimeDays > 0 ? `สั่งล่วงหน้าอย่างน้อย ${product.leadTimeDays} วัน` : "มีขายหน้าร้านทุกวัน สั่งออนไลน์รับได้ตั้งแต่วันถัดไป"}</dd>
             </div>
           </dl>
         )}

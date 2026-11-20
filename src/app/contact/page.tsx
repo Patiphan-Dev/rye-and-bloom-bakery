@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { storeInfo } from "@/lib/mock-data/store-info";
 import { ContactForm } from "@/components/contact/contact-form";
+import { FaqSection } from "@/components/contact/faq-section";
 
 export const metadata: Metadata = {
   title: "ติดต่อเรา",
-  description: "ช่องทางการติดต่อ แผนที่ร้าน และเวลาทำการ",
+  description: "ช่องทางติดต่อ แผนที่ร้านย่านอารีย์ เวลาทำการ และคำถามที่พบบ่อยเรื่องการสั่งเค้กและการจัดส่ง",
 };
 
 export default function ContactPage() {
@@ -31,8 +32,13 @@ export default function ContactPage() {
             <h2 className="font-heading text-lg text-ink">ข้อมูลติดต่อ</h2>
             <ul className="mt-4 space-y-3 text-sm text-ink-soft">
               <li>📍 {storeInfo.address}</li>
-              <li>📞 โทร: {storeInfo.phone}</li>
-              <li>💬 LINE: {storeInfo.lineId}</li>
+              <li className="pl-6 text-xs">{storeInfo.landmark}</li>
+              <li>
+                📞 โทร: <a href={storeInfo.phoneHref} className="hover:text-terracotta">{storeInfo.phone}</a>
+              </li>
+              <li>
+                💬 LINE: <a href={storeInfo.lineUrl} className="hover:text-terracotta">{storeInfo.lineId}</a>
+              </li>
               <li>✉️ {storeInfo.email}</li>
               <li>
                 📘 <a href={storeInfo.facebook} className="text-terracotta hover:underline">Facebook</a>
@@ -58,6 +64,8 @@ export default function ContactPage() {
           <ContactForm />
         </div>
       </div>
+
+      <FaqSection />
     </div>
   );
 }

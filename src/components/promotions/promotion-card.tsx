@@ -29,6 +29,7 @@ export function PromotionCard({ promotion }: { promotion: Promotion }) {
       <div className="p-5">
         <h3 className="font-heading text-lg text-ink">{promotion.title}</h3>
         <p className="mt-2 text-sm text-ink-soft">{promotion.description}</p>
+        <p className="mt-2 rounded-lg bg-cream-dark/40 px-3 py-2 text-xs text-ink-soft">เงื่อนไข: {promotion.conditions}</p>
         <p className="mt-3 text-xs text-ink-soft/80">ใช้ได้ถึง {formatDateThai(promotion.validUntil)}</p>
 
         <button

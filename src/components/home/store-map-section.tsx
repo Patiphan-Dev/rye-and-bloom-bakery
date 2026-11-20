@@ -20,6 +20,7 @@ export function StoreMapSection() {
             <div>
               <h3 className="font-heading text-lg text-ink">ที่อยู่ร้าน</h3>
               <p className="mt-1 text-sm text-ink-soft">{storeInfo.address}</p>
+              <p className="mt-1 text-xs text-ink-soft">{storeInfo.landmark}</p>
             </div>
             <div>
               <h3 className="font-heading text-lg text-ink">เวลาทำการ</h3>

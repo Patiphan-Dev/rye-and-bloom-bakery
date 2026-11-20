@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { storeInfo } from "@/lib/mock-data/store-info";
 
 export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
   return (
@@ -6,10 +7,11 @@ export function OrderConfirmation({ orderNumber }: { orderNumber: string }) {
       <span className="text-5xl">🎉</span>
       <h1 className="font-heading text-2xl text-ink">สั่งซื้อสำเร็จแล้ว!</h1>
       <p className="text-sm text-ink-soft">
-        หมายเลขคำสั่งซื้อของคุณคือ <strong className="text-ink">{orderNumber}</strong> ทางร้านจะติดต่อยืนยันรายละเอียดกับคุณอีกครั้ง
+        หมายเลขคำสั่งซื้อของคุณคือ <strong className="text-ink">{orderNumber}</strong>
       </p>
-      <p className="text-xs text-ink-soft/70">
-        * นี่คือเว็บไซต์ตัวอย่างเพื่อการสาธิต ไม่มีการตัดเงินหรือดำเนินการชำระเงินจริงเกิดขึ้น
+      <p className="text-sm text-ink-soft">
+        หากเลือกพร้อมเพย์ กรุณาส่งสลิปพร้อมหมายเลขคำสั่งซื้อทาง LINE {storeInfo.lineId} ร้านจะยืนยันออเดอร์ภายใน 30 นาที
+        (เวลาทำการ)
       </p>
       <div className="mt-2 flex gap-3">
         <Link href="/account/orders" className="rounded-full border border-ink/15 px-5 py-2.5 text-sm font-medium text-ink hover:border-terracotta hover:text-terracotta">

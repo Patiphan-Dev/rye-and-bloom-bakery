@@ -26,6 +26,10 @@ export interface Product {
   shortDescription: string;
   description: string;
   ingredients: string[];
+  /** Major allergens, labelled the way Thai bakeries usually do (กลูเตน, นม, ไข่, ถั่ว...). */
+  allergens: string[];
+  /** Days of advance notice needed (whole cakes); 0 = available same day. */
+  leadTimeDays: number;
   storageInstructions: string;
   shelfLifeDays: number;
   weightGrams: number;

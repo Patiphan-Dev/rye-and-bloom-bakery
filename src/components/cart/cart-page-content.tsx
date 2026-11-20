@@ -5,10 +5,10 @@ import { useCart } from "@/context/cart-context";
 import { CartItemRow } from "./cart-item-row";
 import { CouponForm } from "./coupon-form";
 import { OrderSummary } from "./order-summary";
-import { calculateShippingFee, calculateDiscount, calculateTotal } from "@/lib/utils/pricing";
+import { calculateOrderTotals } from "@/lib/cart/order-totals";
 
 export function CartPageContent() {
-  const { items, subtotal, appliedCoupon, updateQuantity, removeItem, isHydrated } = useCart();
+  const { items, appliedCoupon, updateQuantity, removeItem, isHydrated } = useCart();
 
   // Before localStorage hydration finishes, items is always [] — render nothing
   // rather than flashing the "empty cart" state for a cart that actually has items.
@@ -29,9 +29,8 @@ export function CartPageContent() {
     );
   }
 
-  const shippingFee = calculateShippingFee(subtotal, appliedCoupon);
-  const discount = calculateDiscount(subtotal, appliedCoupon);
-  const total = calculateTotal(subtotal, shippingFee, discount);
+  // Shipping depends on pickup vs. delivery zone, which is chosen at checkout.
+  const { subtotal, shippingFee, discount, total } = calculateOrderTotals(items, appliedCoupon, null);
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">

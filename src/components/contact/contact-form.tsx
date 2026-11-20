@@ -22,7 +22,7 @@ export function ContactForm() {
       <div className="rounded-2xl border border-ink/10 bg-card p-6 text-center">
         <span className="text-3xl">✅</span>
         <p className="mt-2 font-heading text-lg text-ink">ขอบคุณสำหรับข้อความ!</p>
-        <p className="mt-1 text-sm text-ink-soft">ทีมงานจะติดต่อกลับโดยเร็วที่สุด (ตัวอย่างสาธิต ยังไม่มีการส่งข้อมูลจริง)</p>
+        <p className="mt-1 text-sm text-ink-soft">ร้านจะตอบกลับทางอีเมลภายใน 1 วันทำการ เรื่องด่วนทักทาง LINE ได้เลย</p>
         <button type="button" onClick={() => setIsSubmitted(false)} className="mt-4 text-sm font-medium text-terracotta">
           ส่งข้อความอีกครั้ง
         </button>

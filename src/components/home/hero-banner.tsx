@@ -14,7 +14,7 @@ export function HeroBanner() {
             {storeInfo.tagline}
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-ink-soft">
-            ขนมปัง เค้ก เพสตรี้ และของหวานโฮมเมด คัดสรรวัตถุดิบคุณภาพดี ส่งตรงถึงมือคุณทุกวัน
+            ซาวร์โดว์หมักธรรมชาติ ครัวซองต์เนยฝรั่งเศส และเค้กสั่งทำจากร้านเล็กๆ ย่านอารีย์ รับที่ร้านหรือจัดส่งวันละ 2 รอบ
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

@@ -1,45 +1,74 @@
 import type { Promotion } from "@/types/content";
+import { resolveMedia, unsplashUrl } from "@/lib/media/resolve-media";
+import { findCouponByCode } from "./coupons";
+import { MOCK_TODAY_ISO } from "./mock-clock";
+import { UNSPLASH } from "./unsplash-ids";
 
-export const promotions: Promotion[] = [
+interface PromotionSeed {
+  id: string;
+  couponCode: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  discountLabel: string;
+}
+
+const promotionSeeds: PromotionSeed[] = [
   {
     id: "promo-001",
-    title: "ซื้อครัวซองต์ครบ 5 ชิ้น ลด 15%",
-    description: "สั่งครัวซองต์เนยแท้หรือแพงโอช็อกโกลาต์ครบ 5 ชิ้นขึ้นไป รับส่วนลดทันที 15% ที่หน้าร้านและสั่งออนไลน์",
-    imageUrl: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&q=80",
-    discountLabel: "ลด 15%",
-    code: "CROISSANT15",
-    validUntil: "2026-08-31T23:59:59.000Z",
+    couponCode: "XMAS10",
+    title: "จองเค้กคริสต์มาส-ปีใหม่ ลด 10%",
+    description:
+      "เค้กทั้งก้อนทุกเมนู ลด 10% (สูงสุด 150 บาท) สำหรับวันรับไม่เกิน 31 ธ.ค. ช่วง 23-31 ธ.ค. คิวเต็มเร็ว แนะนำจองล่วงหน้า",
+    imageUrl: resolveMedia("promo-holiday-cake", unsplashUrl(UNSPLASH.chocolateCakeSquares)),
+    discountLabel: "ลด 10%",
   },
   {
     id: "promo-002",
-    title: "สมาชิกใหม่ลดทันที 100 บาท",
-    description: "สมัครสมาชิกวันนี้ รับคูปองส่วนลด 100 บาท เมื่อสั่งซื้อครบ 500 บาทขึ้นไปสำหรับออเดอร์แรก",
-    imageUrl: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=1200&q=80",
-    discountLabel: "ลด 100 บาท",
-    code: "WELCOME100",
-    validUntil: "2026-12-31T23:59:59.000Z",
+    couponCode: "PASTRY15",
+    title: "เพสตรี้ครบ 450 บาท ลด 15%",
+    description: "ครัวซองต์หรือแปง โอ ช็อกโกลา รวมกันประมาณ 6 ชิ้นขึ้นไป ลดทันที 15% สูงสุด 120 บาท เหมาะกับประชุมเช้า",
+    imageUrl: unsplashUrl(UNSPLASH.croissantTray),
+    discountLabel: "ลด 15%",
   },
   {
     id: "promo-003",
-    title: "โปรฤดูฝน เค้กเผือกมะพร้าว ลด 20%",
-    description: "ต้อนรับฤดูฝนด้วยเค้กเผือกมะพร้าวสูตรพิเศษ ลดราคา 20% ตลอดเดือน จำนวนจำกัดต่อวัน",
-    imageUrl: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=1200&q=80",
-    discountLabel: "ลด 20%",
-    code: "RAINYSEASON",
-    validUntil: "2026-08-15T23:59:59.000Z",
+    couponCode: "WELCOME50",
+    title: "สมาชิกใหม่ลด 50 บาท",
+    description: "สมัครสมาชิกผ่านเว็บไซต์แล้วใช้โค้ดกับคำสั่งซื้อแรก เมื่อยอดสินค้าครบ 400 บาท",
+    imageUrl: unsplashUrl(UNSPLASH.pastelCupcakes),
+    discountLabel: "ลด 50 บาท",
   },
   {
     id: "promo-004",
-    title: "ส่งฟรีเมื่อสั่งครบ 800 บาท",
-    description: "สั่งซื้อสินค้าครบ 800 บาทขึ้นไป รับสิทธิ์จัดส่งฟรีทั่วกรุงเทพฯ และปริมณฑล",
-    imageUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=1200&q=80",
+    couponCode: "FREESHIP1000",
+    title: "ครบ 1,000 บาท ส่งฟรีโซน A-B",
+    description: "หักค่าจัดส่งให้สูงสุด 90 บาท ครอบคลุมพญาไท ราชเทวี จตุจักร บางซื่อ ห้วยขวาง ปทุมวัน และพื้นที่ใกล้เคียง",
+    imageUrl: resolveMedia("promo-delivery-box", unsplashUrl(UNSPLASH.assortedBreads)),
     discountLabel: "ส่งฟรี",
-    code: "FREESHIP800",
-    validUntil: "2026-09-30T23:59:59.000Z",
   },
 ];
 
+function toPromotion(seed: PromotionSeed): Promotion {
+  const coupon = findCouponByCode(seed.couponCode);
+  if (!coupon) {
+    throw new Error(`Promotion ${seed.id} references unknown coupon ${seed.couponCode}`);
+  }
+  return {
+    id: seed.id,
+    title: seed.title,
+    description: seed.description,
+    conditions: coupon.conditions,
+    imageUrl: seed.imageUrl,
+    discountLabel: seed.discountLabel,
+    code: coupon.code,
+    validUntil: coupon.validUntil,
+  };
+}
+
+export const promotions: Promotion[] = promotionSeeds.map(toPromotion);
+
 export function getActivePromotions(): Promotion[] {
-  const now = new Date("2026-07-22T00:00:00.000Z");
-  return promotions.filter((promo) => new Date(promo.validUntil) > now);
+  const today = new Date(MOCK_TODAY_ISO);
+  return promotions.filter((promo) => new Date(promo.validUntil) > today);
 }

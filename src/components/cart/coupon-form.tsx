@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useCart } from "@/context/cart-context";
+import { checkCouponEligibility } from "@/lib/cart/coupon-rules";
 
 export function CouponForm() {
-  const { appliedCoupon, applyCoupon, removeCoupon } = useCart();
+  const { items, appliedCoupon, applyCoupon, removeCoupon } = useCart();
   const [code, setCode] = useState("");
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null);
 
@@ -18,10 +19,11 @@ export function CouponForm() {
   };
 
   if (appliedCoupon) {
+    const eligibility = checkCouponEligibility(items, appliedCoupon);
     return (
-      <div className="flex items-center justify-between rounded-xl bg-moss/10 px-4 py-3 text-sm">
-        <span className="text-moss-dark">
-          ใช้คูปอง <strong>{appliedCoupon.code}</strong> แล้ว
+      <div className="flex items-center justify-between gap-3 rounded-xl bg-moss/10 px-4 py-3 text-sm">
+        <span className={eligibility.success ? "text-moss-dark" : "text-terracotta"}>
+          <strong>{appliedCoupon.code}</strong> — {eligibility.success ? appliedCoupon.description : eligibility.message}
         </span>
         <button type="button" onClick={removeCoupon} className="text-ink-soft hover:text-terracotta">
           ยกเลิก

@@ -2,7 +2,8 @@ import { formatCurrency } from "@/lib/utils/format";
 
 interface OrderSummaryProps {
   subtotal: number;
-  shippingFee: number;
+  /** null = decided at checkout (delivery zone not chosen yet). */
+  shippingFee: number | null;
   discount: number;
   total: number;
 }
@@ -16,7 +17,7 @@ export function OrderSummary({ subtotal, shippingFee, discount, total }: OrderSu
       </div>
       <div className="flex justify-between text-ink-soft">
         <span>ค่าจัดส่ง</span>
-        <span>{shippingFee === 0 ? "ฟรี" : formatCurrency(shippingFee)}</span>
+        <span>{formatShippingFee(shippingFee)}</span>
       </div>
       {discount > 0 && (
         <div className="flex justify-between text-moss-dark">
@@ -30,4 +31,10 @@ export function OrderSummary({ subtotal, shippingFee, discount, total }: OrderSu
       </div>
     </div>
   );
+}
+
+function formatShippingFee(shippingFee: number | null): string {
+  if (shippingFee === null) return "คำนวณตอนชำระเงิน";
+  if (shippingFee === 0) return "ฟรี";
+  return formatCurrency(shippingFee);
 }

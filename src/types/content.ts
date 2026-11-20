@@ -15,6 +15,8 @@ export interface Promotion {
   id: string;
   title: string;
   description: string;
+  /** Fine print copied from the linked coupon so the two never disagree. */
+  conditions: string;
   imageUrl: string;
   discountLabel: string;
   code: string;

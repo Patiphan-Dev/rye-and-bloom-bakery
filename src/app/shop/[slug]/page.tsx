@@ -44,7 +44,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       </div>
 
       <ProductInfoTabs product={product} />
-      <ProductReviews reviews={reviews} />
+      <ProductReviews reviews={reviews} rating={product.rating} totalReviewCount={product.reviewCount} />
       <RelatedProducts products={relatedProducts} />
     </div>
   );

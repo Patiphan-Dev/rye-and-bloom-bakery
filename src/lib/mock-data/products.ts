@@ -1,9 +1,11 @@
 import type { Product } from "@/types/product";
 import { buildProduct } from "./product-builder";
-import { breadCakeSeeds } from "./seeds/bread-cake.seeds";
-import { pastryOtherSeeds } from "./seeds/pastry-other.seeds";
+import { breadSeeds } from "./seeds/bread.seeds";
+import { cakeSeeds } from "./seeds/cake.seeds";
+import { pastryCookieSeeds } from "./seeds/pastry-cookie.seeds";
+import { cupcakeDonutSeeds } from "./seeds/cupcake-donut.seeds";
 
-const allSeeds = [...breadCakeSeeds, ...pastryOtherSeeds];
+const allSeeds = [...breadSeeds, ...cakeSeeds, ...pastryCookieSeeds, ...cupcakeDonutSeeds];
 
 function attachRelatedProducts(items: Product[]): Product[] {
   return items.map((product) => {

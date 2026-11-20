@@ -16,9 +16,20 @@ export interface CartItem {
   selections: CartItemVariantSelection[];
 }
 
+export type CouponDiscountType = "percent" | "fixed" | "free-shipping";
+
 export interface Coupon {
   code: string;
+  /** Short line shown when the coupon is applied. */
   description: string;
-  discountPercent: number;
+  /** Full human-readable conditions, shown on the promotions page. */
+  conditions: string;
+  discountType: CouponDiscountType;
+  /** Percent (0-100) for "percent", baht for "fixed" and the max shipping waived for "free-shipping". */
+  discountValue: number;
+  /** Minimum spend, counted only on eligible items when eligibleCategoryIds is set. */
   minimumSpend: number;
+  maxDiscount?: number;
+  eligibleCategoryIds?: string[];
+  validUntil: string;
 }

@@ -3,10 +3,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { CartItem, Coupon } from "@/types/cart";
 import { readFromStorage, writeToStorage } from "@/lib/utils/storage";
-import { availableCoupons } from "@/lib/mock-data/coupons";
+import { findCouponByCode } from "@/lib/mock-data/coupons";
+import { checkCouponEligibility } from "@/lib/cart/coupon-rules";
+import { calculateSubtotal } from "@/lib/cart/order-totals";
 
 const CART_STORAGE_KEY = "bakery.cart.items";
-const COUPON_STORAGE_KEY = "bakery.cart.coupon";
+// v2: stores only the coupon code; coupon rules are always read fresh from mock data.
+const COUPON_STORAGE_KEY = "bakery.cart.couponCode.v2";
 
 interface CartContextValue {
   items: CartItem[];
@@ -26,13 +29,13 @@ const CartContext = createContext<CartContextValue | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
-  const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- syncs from localStorage, an external source unavailable during SSR
     setItems(readFromStorage(CART_STORAGE_KEY, []));
-    setAppliedCoupon(readFromStorage(COUPON_STORAGE_KEY, null));
+    setAppliedCouponCode(readFromStorage<string | null>(COUPON_STORAGE_KEY, null));
     setIsHydrated(true);
   }, []);
 
@@ -41,8 +44,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, isHydrated]);
 
   useEffect(() => {
-    if (isHydrated) writeToStorage(COUPON_STORAGE_KEY, appliedCoupon);
-  }, [appliedCoupon, isHydrated]);
+    if (isHydrated) writeToStorage(COUPON_STORAGE_KEY, appliedCouponCode);
+  }, [appliedCouponCode, isHydrated]);
+
+  const appliedCoupon: Coupon | null = appliedCouponCode ? (findCouponByCode(appliedCouponCode) ?? null) : null;
 
   const addItem = (newItem: Omit<CartItem, "cartItemId">) => {
     setItems((current) => {
@@ -77,32 +82,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clearCart = () => {
     setItems([]);
-    setAppliedCoupon(null);
+    setAppliedCouponCode(null);
   };
 
-  const subtotal = useMemo(
-    () => items.reduce((sum, item) => sum + (item.unitPrice + selectionsTotal(item)) * item.quantity, 0),
-    [items],
-  );
+  // unitPrice already includes variant price deltas (set by the purchase panel).
+  const subtotal = useMemo(() => calculateSubtotal(items), [items]);
 
   const applyCoupon = (code: string): { success: boolean; message: string } => {
-    const coupon = availableCoupons.find((c) => c.code.toLowerCase() === code.trim().toLowerCase());
-
+    const coupon = findCouponByCode(code);
     if (!coupon) {
       return { success: false, message: "ไม่พบรหัสคูปองนี้ กรุณาตรวจสอบอีกครั้ง" };
     }
-    if (subtotal < coupon.minimumSpend) {
-      return {
-        success: false,
-        message: `ยอดสั่งซื้อต้องถึง ${coupon.minimumSpend.toLocaleString()} บาท จึงจะใช้คูปองนี้ได้`,
-      };
-    }
 
-    setAppliedCoupon(coupon);
-    return { success: true, message: `ใช้คูปอง "${coupon.code}" สำเร็จ` };
+    const result = checkCouponEligibility(items, coupon);
+    if (result.success) setAppliedCouponCode(coupon.code);
+    return result;
   };
 
-  const removeCoupon = () => setAppliedCoupon(null);
+  const removeCoupon = () => setAppliedCouponCode(null);
 
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -113,10 +110,6 @@ export function CartProvider({ children }: { children: ReactNode }) {
       {children}
     </CartContext.Provider>
   );
-}
-
-function selectionsTotal(item: CartItem): number {
-  return item.selections.reduce((sum, selection) => sum + selection.priceDelta, 0);
 }
 
 export function useCart(): CartContextValue {

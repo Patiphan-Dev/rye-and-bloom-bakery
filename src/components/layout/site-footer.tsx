@@ -14,9 +14,6 @@ export function SiteFooter() {
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-soft">
             {storeInfo.tagline} — เบเกอรี่โฮมเมดที่ตั้งใจคัดสรรวัตถุดิบคุณภาพดี อบสดใหม่ทุกวันเพื่อส่งต่อความอร่อยถึงมือคุณ
           </p>
-          {storeInfo.isPlaceholder && (
-            <p className="mt-3 text-xs text-terracotta">* ข้อมูลติดต่อเป็นตัวอย่างสำหรับสาธิตเว็บไซต์ แก้ไขได้ภายหลัง</p>
-          )}
         </div>
 
         <div>
@@ -36,8 +33,12 @@ export function SiteFooter() {
           <h3 className="font-heading text-sm font-semibold uppercase tracking-wide text-ink">ติดต่อเรา</h3>
           <ul className="mt-3 space-y-2 text-sm text-ink-soft">
             <li>📍 {storeInfo.address}</li>
-            <li>📞 {storeInfo.phone}</li>
-            <li>💬 LINE: {storeInfo.lineId}</li>
+            <li>
+              📞 <a href={storeInfo.phoneHref} className="hover:text-terracotta">{storeInfo.phone}</a>
+            </li>
+            <li>
+              💬 LINE: <a href={storeInfo.lineUrl} className="hover:text-terracotta">{storeInfo.lineId}</a>
+            </li>
             <li>✉️ {storeInfo.email}</li>
           </ul>
           <div className="mt-4 flex gap-3">
@@ -52,7 +53,7 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-ink/10 py-5 text-center text-xs text-ink-soft/80">
-        © 2026 {storeInfo.nameTh}. เว็บไซต์นี้เป็นตัวอย่างเพื่อการสาธิต ข้อมูลทั้งหมดเป็นข้อมูลจำลอง
+        © 2569 {storeInfo.nameTh} · {storeInfo.demoNotice}
         <br className="sm:hidden" />
         <span className="sm:ml-1">
           Developed by{" "}

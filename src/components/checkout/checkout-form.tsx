@@ -11,37 +11,45 @@ import { CheckoutScheduleSection } from "./checkout-schedule-section";
 import { CheckoutPaymentSection } from "./checkout-payment-section";
 import { OrderSummary } from "@/components/cart/order-summary";
 import { OrderConfirmation } from "./order-confirmation";
-import { calculateShippingFee, calculateDiscount, calculateTotal } from "@/lib/utils/pricing";
+import { calculateOrderTotals } from "@/lib/cart/order-totals";
+import { getEarliestScheduleDate } from "@/lib/mock-data/checkout-options";
+import { DEFAULT_DELIVERY_ZONE_ID, getDeliveryZoneById } from "@/lib/mock-data/delivery";
+import { getProductById } from "@/lib/mock-data/products";
+import type { CartItem } from "@/types/cart";
 
-function getMinScheduleDate(): string {
-  const tomorrow = new Date("2026-07-22T00:00:00.000Z");
-  tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
-  return tomorrow.toISOString().slice(0, 10);
+function getMaxLeadTimeDays(items: CartItem[]): number {
+  return items.reduce((max, item) => Math.max(max, getProductById(item.productId)?.leadTimeDays ?? 0), 0);
 }
 
 function generateOrderNumber(): string {
-  const random = Math.floor(1000 + (Date.now() % 9000));
-  return `BK20260722-${random}`;
+  const datePart = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+  const sequence = String(Math.floor(100 + Math.random() * 900));
+  return `RB${datePart}-${sequence}`;
 }
 
 export function CheckoutForm() {
   const router = useRouter();
-  const { items, subtotal, appliedCoupon, clearCart, isHydrated } = useCart();
+  const { items, appliedCoupon, clearCart, isHydrated } = useCart();
   const { profile } = useMember();
 
   const [fullName, setFullName] = useState(profile?.fullName ?? "");
   const [phone, setPhone] = useState(profile?.phone ?? "");
   const [address, setAddress] = useState(profile?.address ?? "");
   const [fulfillmentMethod, setFulfillmentMethod] = useState<FulfillmentMethod>("pickup");
+  const [deliveryZoneId, setDeliveryZoneId] = useState(DEFAULT_DELIVERY_ZONE_ID);
   const [scheduledDate, setScheduledDate] = useState("");
   const [scheduledTimeSlot, setScheduledTimeSlot] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash-on-pickup");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("promptpay");
   const [notes, setNotes] = useState("");
   const [confirmedOrderNumber, setConfirmedOrderNumber] = useState<string | null>(null);
 
-  const shippingFee = calculateShippingFee(subtotal, appliedCoupon);
-  const discount = calculateDiscount(subtotal, appliedCoupon);
-  const total = calculateTotal(subtotal, shippingFee, discount);
+  const baseShippingFee = fulfillmentMethod === "pickup" ? 0 : (getDeliveryZoneById(deliveryZoneId)?.fee ?? 0);
+  const { subtotal, shippingFee, discount, total } = calculateOrderTotals(items, appliedCoupon, baseShippingFee);
+
+  const handleFulfillmentChange = (method: FulfillmentMethod) => {
+    setFulfillmentMethod(method);
+    setScheduledTimeSlot("");
+  };
 
   useEffect(() => {
     // Wait for the cart to finish reading localStorage before deciding it's
@@ -84,8 +92,10 @@ export function CheckoutForm() {
             fulfillmentMethod={fulfillmentMethod}
             scheduledDate={scheduledDate}
             scheduledTimeSlot={scheduledTimeSlot}
-            minDate={getMinScheduleDate()}
-            onFulfillmentChange={setFulfillmentMethod}
+            deliveryZoneId={deliveryZoneId}
+            minDate={getEarliestScheduleDate(getMaxLeadTimeDays(items))}
+            onFulfillmentChange={handleFulfillmentChange}
+            onDeliveryZoneChange={setDeliveryZoneId}
             onDateChange={setScheduledDate}
             onTimeSlotChange={setScheduledTimeSlot}
           />

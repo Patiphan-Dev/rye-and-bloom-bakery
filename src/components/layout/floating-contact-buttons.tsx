@@ -5,9 +5,9 @@ import { storeInfo } from "@/lib/mock-data/store-info";
 import { cn } from "@/lib/utils/cn";
 
 const channels = [
-  { key: "line", label: "แชทผ่าน LINE", icon: "💬", href: `https://line.me/ti/p/~${storeInfo.lineId}`, color: "bg-[#06C755]" },
+  { key: "line", label: "แชทผ่าน LINE", icon: "💬", href: storeInfo.lineUrl, color: "bg-[#06C755]" },
   { key: "messenger", label: "แชทผ่าน Messenger", icon: "📩", href: storeInfo.facebook, color: "bg-[#0084FF]" },
-  { key: "phone", label: "โทรหาเรา", icon: "📞", href: `tel:${storeInfo.mobile}`, color: "bg-terracotta" },
+  { key: "phone", label: "โทรหาเรา", icon: "📞", href: storeInfo.phoneHref, color: "bg-terracotta" },
 ] as const;
 
 export function FloatingContactButtons() {

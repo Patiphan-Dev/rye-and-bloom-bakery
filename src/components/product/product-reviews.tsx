@@ -2,21 +2,25 @@ import type { Review } from "@/types/review";
 import { StarRating } from "@/components/ui/star-rating";
 import { formatRelativeDays } from "@/lib/utils/format";
 
-export function ProductReviews({ reviews }: { reviews: Review[] }) {
+interface ProductReviewsProps {
+  reviews: Review[];
+  rating: number;
+  totalReviewCount: number;
+}
+
+export function ProductReviews({ reviews, rating, totalReviewCount }: ProductReviewsProps) {
   if (reviews.length === 0) {
     return <p className="py-8 text-sm text-ink-soft">ยังไม่มีรีวิวสำหรับสินค้านี้</p>;
   }
-
-  const averageRating = reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length;
 
   return (
     <div className="mt-12">
       <div className="flex items-center gap-4">
         <h2 className="font-heading text-2xl text-ink">รีวิวจากลูกค้า</h2>
         <div className="flex items-center gap-1.5 text-sm text-ink-soft">
-          <StarRating rating={averageRating} size="md" />
+          <StarRating rating={rating} size="md" />
           <span>
-            {averageRating.toFixed(1)} ({reviews.length} รีวิว)
+            {rating.toFixed(1)} จาก {totalReviewCount} รีวิว · แสดงล่าสุด {reviews.length} รายการ
           </span>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { MOCK_TODAY_ISO } from "@/lib/mock-data/mock-clock";
+
 export function formatCurrency(amount: number): string {
   return new Intl.NumberFormat("th-TH", {
     style: "currency",
@@ -15,7 +17,7 @@ export function formatDateThai(isoDate: string): string {
   }).format(new Date(isoDate));
 }
 
-export function formatRelativeDays(isoDate: string, referenceIso = "2026-07-22T00:00:00.000Z"): string {
+export function formatRelativeDays(isoDate: string, referenceIso = MOCK_TODAY_ISO): string {
   const diffMs = new Date(referenceIso).getTime() - new Date(isoDate).getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
 

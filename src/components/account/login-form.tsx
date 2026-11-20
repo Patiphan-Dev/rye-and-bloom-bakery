@@ -50,9 +50,6 @@ export function LoginForm() {
       >
         เข้าสู่ระบบ
       </button>
-      <p className="text-center text-xs text-ink-soft">
-        * เว็บไซต์ตัวอย่าง: ระบบสมาชิกนี้จำลองการทำงานในเบราว์เซอร์ ไม่มีการเชื่อมต่อฐานข้อมูลจริง
-      </p>
     </form>
   );
 }

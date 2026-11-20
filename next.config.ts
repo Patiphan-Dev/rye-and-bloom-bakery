@@ -1,19 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Fully static site (cart, checkout and membership are client-side mocks),
+  // deployed as plain assets on Cloudflare Workers — see wrangler.jsonc.
+  output: "export",
   images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
-    // Unsplash already serves pre-sized, pre-optimized images via its own CDN
-    // (we request exact widths via ?w=), so Vercel's on-the-fly optimizer adds
-    // no value here and its per-source-image quota was blocking real images
-    // with 402 Payment Required on this project's plan.
+    // Static export has no image optimizer; Unsplash images are requested at
+    // exact widths via ?w= and local /media files are pre-sized .webp.
     unoptimized: true,
   },
+  trailingSlash: false,
 };
 
 export default nextConfig;
